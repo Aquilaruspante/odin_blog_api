@@ -17,3 +17,9 @@ exports.userGetById = async function userGetById(id) {
 
     return user;
 };
+
+exports.userGetByUsername = async function userGetByUsername(username) {
+    const user = await prisma.user.findFirst({ where: { username }});
+
+    return user;
+}

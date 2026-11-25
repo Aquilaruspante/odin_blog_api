@@ -1,6 +1,28 @@
 const db = require('../db/queries');
 const bcrypt = require('bcrypt');
 const ExpressError = require('../ExpressError');
+const jwt = require('jsonwebtoken');
+
+exports.userLogin = async function userLogin(req, res, next) {
+    const { username, password } = req.body;
+
+    const user = await db.userGetByUsername(username);
+    
+    if (!user) return next(new ExpressError(401, 'Wrong Credentials'));
+
+    bcrypt.compare(password, user.hashPW, (err, result) => {
+        if (err) {
+            console.log('Error: ', err);
+            return next(new ExpressError());
+        };
+
+        if (!result) return next(new ExpressError(401, 'Wrong Credentials'));
+
+        jwt.sign({ sub: user.id, username: user.username, role: user.role, expiresIn: '2 days' }, process.env.JWT_SECRET, (err, token) => {
+            res.status(200).json({ auth: 'success', token});
+        });
+    })
+}
 
 exports.userCreate = function userCreate(req, res, next) {
     const { username, email, password, role } = req.body;
