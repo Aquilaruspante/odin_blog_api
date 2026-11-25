@@ -18,7 +18,7 @@ exports.userLogin = async function userLogin(req, res, next) {
 
         if (!result) return next(new ExpressError(401, 'Wrong Credentials'));
 
-        jwt.sign({ sub: user.id, username: user.username, role: user.role, expiresIn: '2 days' }, process.env.JWT_SECRET, (err, token) => {
+        jwt.sign({ sub: user.id, username: user.username, role: user.role }, process.env.JWT_SECRET, { expiresIn: '2 days' }, (err, token) => {
             res.status(200).json({ auth: 'success', token});
         });
     })
@@ -43,12 +43,12 @@ exports.userGet = async function userGet(req, res, next) {
 
     try {
         const user = await db.userGetById(userId);
+        
+        if (!user) return next(new ExpressError(404, 'User not found'));
+
+        res.status(200).json({ user });
     } catch (err) {
         console.log('Error: ', err)
         return next(new ExpressError());
     };
-    
-    if (!user) return next(new ExpressError(404, 'User not found'));
-    
-    res.status(200).json({ user });
 };
