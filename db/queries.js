@@ -12,3 +12,9 @@ exports.userCreate = async function userCreate(username, email, hashPW, role) {
 
     return user;
 };
+
+exports.userGetById = async function userGetById(id) {
+    const user = await prisma.user.findFirst({ where: { id }});
+
+    return user;
+};

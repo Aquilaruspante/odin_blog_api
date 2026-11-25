@@ -12,4 +12,14 @@ exports.userCreate = function userCreate(req, res, next) {
 
         res.status(200).json({ user });
     });
-}
+};
+
+exports.userGet = async function userGet(req, res, next) {
+    const { userId } = req.params;
+
+    const user = await db.userGetById(userId);
+    
+    if (!user) return next(404, 'User not found');
+    
+    res.status(200).json({ user });
+};
