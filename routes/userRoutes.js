@@ -1,8 +1,9 @@
 const userController = require('../controllers/userController');
 const { Router } = require('express');
+const { auth } = require('../middleware');
 
 const router = new Router({ mergeParams: true });
 
-router.get('/:userId', userController.userGet);
+router.get('/:userId', auth, userController.userGet);
 
 module.exports = router;

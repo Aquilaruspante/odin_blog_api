@@ -9,7 +9,6 @@ exports.userCreate = async function userCreate(username, email, hashPW, role) {
             role
         }
     });
-
     return user;
 };
 
