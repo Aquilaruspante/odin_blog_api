@@ -25,6 +25,10 @@ app.use('/', (err, req, res, next) => {
     res.status(status).json({ status, message });
 });
 
+app.all('/{*splat}', (req, res) => {
+    res.status(404).json({ message: 'Page not found'});
+});
+
 const port = process.env.PORT || 3000;
 app.listen(port, (err) => {
     if (err) {
