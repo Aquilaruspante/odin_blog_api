@@ -5,7 +5,7 @@ const { validate: isUuid } = require('uuid');
 exports.postCreate = async function postCreate(req, res, next) {
     const { title, body } = req.body;
     const userId = req.user.sub;
-    
+
     if (!title || !body ) return next(new ExpressError(400, 'Incomplete data'));
 
     try {
@@ -33,12 +33,14 @@ exports.postRead = async function postRead(req, res, next) {
 
 exports.postUpdate = async function(req, res, next) {
     const { postId } = req.params;
-    const { title, body } = req.body;
+    const { title, body, published } = req.body;
 
     if (!isUuid(postId)) return next(new ExpressError(404, 'Post not found'));
 
+    const newPublished = published ? true : false;
+
     try {
-        const post = await db.postUpdate(postId, title, body);
+        const post = await db.postUpdate(postId, title, body, newPublished);
         res.status(200).json({ message: 'post succesfully updated', post});
     } catch (err) {
         console.log('Error: ', err);

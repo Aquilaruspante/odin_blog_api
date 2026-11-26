@@ -40,7 +40,7 @@ exports.postGetById = async function postGetById(postId) {
     return post;
 };
 
-exports.postUpdate = async function postUpdate(postId, newTitle, newBody) {
+exports.postUpdate = async function postUpdate(postId, newTitle, newBody, newPublished) {
     const post = await prisma.post.findFirst({ where: { id: postId }});
 
     if (!post) throw new Error('Post not found');
@@ -52,6 +52,7 @@ exports.postUpdate = async function postUpdate(postId, newTitle, newBody) {
         data: {
             title: newTitle ? newTitle : post.title,
             body: newBody ? newBody : post.body, 
+            published: newPublished ? newPublished : post.published
         }
     });
 
