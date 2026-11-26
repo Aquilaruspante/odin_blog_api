@@ -1,6 +1,7 @@
 const express = require('express');
 const authRouter = require('./routes/authRoutes');
 const userRouter = require('./routes/userRoutes');
+const postRouter = require('./routes/postRoutes');
 const jwtStrategy = require('./config/passport');
 const passport = require('passport');
 
@@ -17,6 +18,7 @@ passport.use(jwtStrategy);
 
 app.use('/auth', authRouter);
 app.use('/users', userRouter);
+app.use('/posts', postRouter);
 
 
 app.use('/', (err, req, res, next) => {

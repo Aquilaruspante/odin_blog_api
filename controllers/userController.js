@@ -31,10 +31,15 @@ exports.userCreate = function userCreate(req, res, next) {
 
     const saltRounds = 10;
     bcrypt.hash(password, saltRounds, async (err, hash) => {
-        if (err) return next(new ExpressError());    
-        const user = await db.userCreate(username, email, hash, role);
-
-        res.status(200).json({ user });
+        if (err) return next(new ExpressError());
+        
+        try {
+            const user = await db.userCreate(username, email, hash, role);
+            res.status(200).json({ user });
+        } catch (err) {
+            if (err.code === 'P2002') return (next(new ExpressError(400, 'Username or email already in use')));
+            return next(new ExpressError());
+        };
     });
 };
 
