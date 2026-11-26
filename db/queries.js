@@ -69,3 +69,49 @@ exports.postListGet = async function postListget() {
 
     return posts;
 };
+
+/*-------------------------------------------- Comment ------------------------------------*/
+
+exports.commentCreate = async function commentCreate(body, userId, postId) {
+    const comment = await prisma.comment.create({ data: { body, userId, postId }});
+
+    return comment;
+};
+
+exports.commentListGet = async function commentListget(postId) {
+    const comments = await prisma.comment.findMany({ where: { postId }});
+
+    return comments;
+};
+
+exports.commentGetById = async function commentGetById(postId, commentId) {
+    const comment = await prisma.comment.findFirst({ where: { id: commentId, postId }});
+
+    return comment;
+};
+
+
+exports.commentUpdate = async function commentUpdate(postId, commentId, newBody) {
+    const comment = await prisma.comment.findFirst({ where: { id: commentId, postId }});
+
+    if (!comment) throw new Error('Comment not found');
+
+    const newComment = await prisma.comment.update({ 
+        where: { 
+            id: commentId,
+            postId 
+        },
+        data: {
+            body: newBody ? newBody : comment.body, 
+        }
+    });
+
+    return newComment;
+};
+
+
+exports.commentDeleteById = async function commentDeleteById(postId, commentId) {
+    const comment = await prisma.comment.delete({ where: { id: commentId, postId }});
+
+    return comment;
+} ;

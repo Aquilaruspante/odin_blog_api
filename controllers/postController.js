@@ -3,9 +3,10 @@ const ExpressError = require('../ExpressError');
 const { validate: isUuid } = require('uuid');
 
 exports.postCreate = async function postCreate(req, res, next) {
-    const { title, body, userId } = req.body;
-
-    if (!title || !body || !userId) return next(new ExpressError(400, 'Incomplete data'));
+    const { title, body } = req.body;
+    const userId = req.user.sub;
+    
+    if (!title || !body ) return next(new ExpressError(400, 'Incomplete data'));
 
     try {
         const post = await db.postCreate(title, body, userId);

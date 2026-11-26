@@ -5,6 +5,8 @@ const { validate: isUuid } = require('uuid');
 
 exports.auth = passport.authenticate('jwt', { session: false });
 
+/* -------------------------------- Post ---------------------------------*/
+
 exports.isPoster = function isPoster(req, res, next) {
     if (req.user.role === 'POSTER') return next();
 
@@ -23,10 +25,16 @@ exports.isPostOwner = async function isPostOwner(req, res, next) {
     next();
 };
 
-exports.postOwnership = function (req, res, next) {
-    const { userId } = req.body;
+/*-------------------------------- Comment --------------------------------*/
 
-    if (userId !== req.user.sub) return next(new ExpressError(401, 'Bad Request'));
+exports.isCommentOwner = async function isCommentOwner(req, res, next) {
+    const { postId, commentId } = req.params;
+
+    if (!isUuid(postId)) return next(new ExpressError(404, 'Comment not found'));
+
+    const comment = await db.commentGetById(postId, parseInt(commentId));
+
+    if (comment.userId !== req.user.sub) return next(new ExpressError(401, 'Unauthorized')); 
 
     next();
 };
