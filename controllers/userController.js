@@ -3,6 +3,9 @@ const bcrypt = require('bcrypt');
 const ExpressError = require('../ExpressError');
 const jwt = require('jsonwebtoken');
 
+// For this curriculum project the specification says to store JWT in the client's browser localstorage (this makes the app not secure).
+// Logout will involve just removing the token from the storage so no need to implement a backend route for it.
+
 exports.userLogin = async function userLogin(req, res, next) {
     const { username, password } = req.body;
 
