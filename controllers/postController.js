@@ -1,19 +1,27 @@
 const db = require('../db/queries');
 const ExpressError = require('../ExpressError');
 const { validate: isUuid } = require('uuid');
+const { validationResult, matchedData } = require('express-validator');
+const e = require('express');
 
 exports.postCreate = async function postCreate(req, res, next) {
-    const { title, body } = req.body;
-    const userId = req.user.sub;
+    const result = validationResult(req);
 
-    if (!title || !body ) return next(new ExpressError(400, 'Incomplete data'));
+    if (result.isEmpty()) {
+        const { title, body } = matchedData(req);
+        const userId = req.user.sub;
 
-    try {
-        const post = await db.postCreate(title, body, userId);
-        res.status(201).json({ message: 'Post succesfully created', post});
-    } catch (err) {
-        console.log('Error: ', err);
-        return next(new ExpressError());
+        if (!title || !body ) return next(new ExpressError(400, 'Incomplete data'));
+
+        try {
+            const post = await db.postCreate(title, body, userId);
+            res.status(201).json({ message: 'Post succesfully created', post});
+        } catch (err) {
+            console.log('Error: ', err);
+            return next(new ExpressError());
+        };
+    } else {
+        res.status(400).json({ error: result.array() });
     };
 };
 
@@ -32,20 +40,26 @@ exports.postRead = async function postRead(req, res, next) {
 };
 
 exports.postUpdate = async function(req, res, next) {
-    const { postId } = req.params;
-    const { title, body, published } = req.body;
+    const result = validationResult(req);
 
-    if (!isUuid(postId)) return next(new ExpressError(404, 'Post not found'));
+    if (result.isEmpty()) {
+        const { postId } = req.params;
+        const { title, body, published } = matchedData(req);
 
-    const newPublished = published ? true : false;
+        if (!isUuid(postId)) return next(new ExpressError(404, 'Post not found'));
 
-    try {
-        const post = await db.postUpdate(postId, title, body, newPublished);
-        res.status(200).json({ message: 'post succesfully updated', post});
-    } catch (err) {
-        console.log('Error: ', err);
+        const newPublished = published ? true : false;
 
-        next(new ExpressError());
+        try {
+            const post = await db.postUpdate(postId, title, body, newPublished);
+            res.status(200).json({ message: 'post succesfully updated', post});
+        } catch (err) {
+            console.log('Error: ', err);
+
+            next(new ExpressError());
+        };
+    } else {
+        res.status(400).json({ error: result.array() });
     };
 };
 

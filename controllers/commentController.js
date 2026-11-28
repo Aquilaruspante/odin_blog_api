@@ -1,25 +1,32 @@
 const db = require('../db/queries');
 const ExpressError = require('../ExpressError');
 const { validate: isUuid } = require('uuid');
+const { validationResult, matchedData } = require('express-validator');
 
 exports.commentCreate = async function commentCreate(req, res, next) {
-    const { postId } = req.params;
-    const { body } = req.body;
+    const result = validationResult(req);
 
-    const userId = req.user.sub;
+    if (result.isEmpty()) {
+        const { postId } = req.params;
+        const { body } = matchedData(req);
 
-    if (!userId) return next(new ExpressError(401, 'Unauthorized'));
+        const userId = req.user.sub;
 
-    if (!body || !postId) return next(new ExpressError(400, 'Incomplete data'));
+        if (!userId) return next(new ExpressError(401, 'Unauthorized'));
 
-    if (!isUuid(userId) || !isUuid(postId)) return next(new ExpressError(400, 'Bad Request'));
+        if (!body || !postId) return next(new ExpressError(400, 'Incomplete data'));
 
-    try {
-        const comment = await db.commentCreate(body, userId, postId);
-        res.status(201).json({ message: 'Comment succesfully created', comment});
-    } catch (err) {
-        console.log('Error: ', err);
-        return next(new ExpressError());
+        if (!isUuid(userId) || !isUuid(postId)) return next(new ExpressError(400, 'Bad Request'));
+
+        try {
+            const comment = await db.commentCreate(body, userId, postId);
+            res.status(201).json({ message: 'Comment succesfully created', comment});
+        } catch (err) {
+            console.log('Error: ', err);
+            return next(new ExpressError());
+        };
+    } else {
+        res.status(400).json({ errors: result.array() });
     };
 };
 
@@ -52,18 +59,24 @@ exports.commentRead = async function commentRead(req, res, next) {
 };
 
 exports.commentUpdate = async function(req, res, next) {
-    const { postId, commentId } = req.params;
-    const { body } = req.body;
+    const result = validationResult(req);
 
-    if (!isUuid(postId)) return next(new ExpressError(404, 'Post not found'));
+    if (result.isEmpty()) {
+        const { postId, commentId } = req.params;
+        const { body } = matchedData(req);
 
-    try {
-        const comment = await db.commentUpdate(postId, parseInt(commentId), body);
-        res.status(200).json({ message: 'comment succesfully updated', comment });
-    } catch (err) {
-        console.log('Error: ', err);
+        if (!isUuid(postId)) return next(new ExpressError(404, 'Post not found'));
 
-        next(new ExpressError());
+        try {
+            const comment = await db.commentUpdate(postId, parseInt(commentId), body);
+            res.status(200).json({ message: 'comment succesfully updated', comment });
+        } catch (err) {
+            console.log('Error: ', err);
+
+            next(new ExpressError());
+        };
+    } else {
+        res.status(400).json({ error: result.array() });
     };
 };
 

@@ -20,6 +20,8 @@ exports.isPostOwner = async function isPostOwner(req, res, next) {
 
     const post = await db.postGetById(postId);
 
+    if (!post) return next(new ExpressError(404, 'Post not found!'));
+
     if (post.userId !== req.user.sub){ console.log('here'); return next(new ExpressError(401), 'Unauthorized'); }
 
     next();

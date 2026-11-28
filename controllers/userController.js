@@ -2,6 +2,7 @@ const db = require('../db/queries');
 const bcrypt = require('bcrypt');
 const ExpressError = require('../ExpressError');
 const jwt = require('jsonwebtoken');
+const { matchedData, validationResult } = require('express-validator');
 
 // For this curriculum project the specification says to store JWT in the client's browser localstorage (this makes the app not secure).
 // Logout will involve just removing the token from the storage so no need to implement a backend route for it.
@@ -28,22 +29,29 @@ exports.userLogin = async function userLogin(req, res, next) {
 }
 
 exports.userCreate = function userCreate(req, res, next) {
-    const { username, email, password, role } = req.body;
+    const result = validationResult(req);
 
-    if (!username || !email || !password) return next(new ExpressError(400, 'Bad Request'));
+    if (result.isEmpty()) {
+        const { username, email, password, role } = matchedData(req);
+        console.log('role: ', role)
 
-    const saltRounds = 10;
-    bcrypt.hash(password, saltRounds, async (err, hash) => {
-        if (err) return next(new ExpressError());
-        
-        try {
-            const user = await db.userCreate(username, email, hash, role);
-            res.status(201).json({ user });
-        } catch (err) {
-            if (err.code === 'P2002') return (next(new ExpressError(409, 'Username or email already in use')));
-            return next(new ExpressError());
-        };
-    });
+        if (!username || !email || !password) return next(new ExpressError(400, 'Bad Request'));
+
+        const saltRounds = 10;
+        bcrypt.hash(password, saltRounds, async (err, hash) => {
+            if (err) return next(new ExpressError());
+            
+            try {
+                const user = await db.userCreate(username, email, hash, role);
+                res.status(201).json({ user });
+            } catch (err) {
+                if (err.code === 'P2002') return (next(new ExpressError(409, 'Username or email already in use')));
+                return next(new ExpressError());
+            };
+        });
+    } else {
+        res.status(400).json({ error: result.array(0 )});
+    };
 };
 
 exports.userGet = async function userGet(req, res, next) {
