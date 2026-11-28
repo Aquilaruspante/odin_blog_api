@@ -35,9 +35,9 @@ exports.userCreate = function userCreate(req, res, next) {
         
         try {
             const user = await db.userCreate(username, email, hash, role);
-            res.status(200).json({ user });
+            res.status(201).json({ user });
         } catch (err) {
-            if (err.code === 'P2002') return (next(new ExpressError(400, 'Username or email already in use')));
+            if (err.code === 'P2002') return (next(new ExpressError(409, 'Username or email already in use')));
             return next(new ExpressError());
         };
     });

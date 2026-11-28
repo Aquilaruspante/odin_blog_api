@@ -16,7 +16,7 @@ exports.commentCreate = async function commentCreate(req, res, next) {
 
     try {
         const comment = await db.commentCreate(body, userId, postId);
-        res.status(200).json({ message: 'Comment succesfully created', comment});
+        res.status(201).json({ message: 'Comment succesfully created', comment});
     } catch (err) {
         console.log('Error: ', err);
         return next(new ExpressError());
@@ -73,7 +73,7 @@ exports.commentDelete = async function commentDelete(req, res, next) {
 
     try {
         const comment = await db.commentDeleteById(postId, parseInt(commentId));
-        res.status(200).json({ message: 'comment succesfully deleted', comment});
+        res.status(204).end();
     } catch (err) {
         console.log('Error: ', err);
         next(new ExpressError());

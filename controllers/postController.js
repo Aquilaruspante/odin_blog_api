@@ -10,7 +10,7 @@ exports.postCreate = async function postCreate(req, res, next) {
 
     try {
         const post = await db.postCreate(title, body, userId);
-        res.status(200).json({ message: 'Post succesfully created', post});
+        res.status(201).json({ message: 'Post succesfully created', post});
     } catch (err) {
         console.log('Error: ', err);
         return next(new ExpressError());
@@ -55,7 +55,7 @@ exports.postDelete = async function postDelete(req, res, next) {
 
     try {
         const post = await db.postDeleteById(postId);
-        res.status(200).json({ message: 'post succesfully deleted', post});
+        res.status(204).end();
     } catch (err) {
         console.log('Error: ', err);
         next(new ExpressError());
