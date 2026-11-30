@@ -4,6 +4,7 @@ const userRouter = require('./routes/userRoutes');
 const postRouter = require('./routes/postRoutes');
 const jwtStrategy = require('./config/passport');
 const passport = require('passport');
+const cors = require('cors');
 
 const app = express();
 
@@ -11,6 +12,7 @@ const app = express();
 
 app.use(express.json());
 app.use(express.urlencoded());
+app.use(cors(process.env.READER_CLIENT_ORIGIN));
 
 passport.use(jwtStrategy);
 
