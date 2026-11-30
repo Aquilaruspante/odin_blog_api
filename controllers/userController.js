@@ -68,3 +68,17 @@ exports.userGet = async function userGet(req, res, next) {
         return next(new ExpressError());
     };
 };
+
+exports.userDelete = async function userDelete(req, res, next) {
+    const { userId } = req.params;
+
+    if (req.user.sub !== userId) return next(new ExpressError(401, 'Unauthorized!'));
+
+    try {
+        await db.userDeleteById(userId);
+        res.status(204).end();
+    } catch (err) {
+        console.log(err)
+        next(new ExpressError(500, 'Failed to delete Item'));
+    };
+};

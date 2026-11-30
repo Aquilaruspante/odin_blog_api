@@ -6,4 +6,6 @@ const router = new Router({ mergeParams: true });
 
 router.get('/:userId', auth, userController.userGet);
 
+router.delete('/:userId', auth, userController.userDelete);
+
 module.exports = router;

@@ -26,6 +26,12 @@ exports.userGetByUsername = async function userGetByUsername(username) {
     return user;
 };
 
+exports.userDeleteById = async function userDeleteById(id) {
+    const user = await prisma.user.delete({ where: { id }});
+
+    return user;
+};
+
 /*------------------------------------- Post ---------------------------------*/
 
 exports.postCreate = async function postCreate(title, body, userId) {
