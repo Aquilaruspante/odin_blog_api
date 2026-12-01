@@ -21,6 +21,15 @@ exports.registerValidator = [
         .optional()
 ];
 
+exports.loginValidator = [
+    body('username')
+        .trim()
+        .notEmpty().withMessage('Username is required'),
+    body('password')
+        .trim()
+        .notEmpty().withMessage('Password is required')
+];
+
 exports.postValidator = [
     body('title')
         .trim()

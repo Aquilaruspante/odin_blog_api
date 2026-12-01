@@ -8,25 +8,31 @@ const { matchedData, validationResult } = require('express-validator');
 // Logout will involve just removing the token from the storage so no need to implement a backend route for it.
 
 exports.userLogin = async function userLogin(req, res, next) {
-    const { username, password } = req.body;
+    const result = validationResult(req);
 
-    const user = await db.userGetByUsername(username);
-    
-    if (!user) return next(new ExpressError(401, 'Wrong Credentials'));
+    if (result.isEmpty()) {
+        const { username, password } = req.body;
 
-    bcrypt.compare(password, user.hashPW, (err, result) => {
-        if (err) {
-            console.log('Error: ', err);
-            return next(new ExpressError());
-        };
+        const user = await db.userGetByUsername(username);
+        
+        if (!user) return next(new ExpressError(401, 'Wrong Credentials'));
 
-        if (!result) return next(new ExpressError(401, 'Wrong Credentials'));
+        bcrypt.compare(password, user.hashPW, (err, result) => {
+            if (err) {
+                console.log('Error: ', err);
+                return next(new ExpressError());
+            };
 
-        jwt.sign({ sub: user.id, username: user.username, role: user.role }, process.env.JWT_SECRET, { expiresIn: '2 days' }, (err, token) => {
-            res.status(200).json({ auth: 'success', token});
-        });
-    })
-}
+            if (!result) return next(new ExpressError(401, 'Wrong Credentials'));
+
+            jwt.sign({ sub: user.id, username: user.username, role: user.role }, process.env.JWT_SECRET, { expiresIn: '2 days' }, (err, token) => {
+                res.status(200).json({ auth: 'success', token});
+            });
+        })
+    } else {
+        res.status(400).json({ error: result.array() });
+    };
+};
 
 exports.userCreate = function userCreate(req, res, next) {
     const result = validationResult(req);
@@ -50,7 +56,7 @@ exports.userCreate = function userCreate(req, res, next) {
             };
         });
     } else {
-        res.status(400).json({ error: result.array(0 )});
+        res.status(400).json({ error: result.array() });
     };
 };
 

@@ -11,8 +11,8 @@ const app = express();
 /*-------------------------------------    Config        ----------------------*/
 
 app.use(express.json());
-app.use(express.urlencoded());
-app.use(cors(process.env.READER_CLIENT_ORIGIN));
+app.use(express.urlencoded({ extended: true }));
+app.use(cors());
 
 passport.use(jwtStrategy);
 

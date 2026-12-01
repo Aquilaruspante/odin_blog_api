@@ -1,11 +1,11 @@
 const userController = require('../controllers/userController');
 const { Router } = require('express');
-const { registerValidator } = require('../validator');
+const { registerValidator, loginValidator } = require('../validator');
 
 const router = new Router();
 
 router.post('/register', registerValidator, userController.userCreate);
 
-router.post('/login', userController.userLogin);
+router.post('/login', loginValidator, userController.userLogin);
 
 module.exports = router;
